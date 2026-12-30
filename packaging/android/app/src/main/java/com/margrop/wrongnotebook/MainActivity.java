@@ -185,16 +185,20 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 starting = false;
                 if (isFinishing() || isDestroyed()) return;
-                startingView.setVisibility(View.GONE);
                 if (error != null) {
+                    startingView.setVisibility(View.GONE);
                     showError(error);
                 } else if (load) {
-                    // 后台被回收后服务端重启：停留在当前业务路由，避免跳回首页丢掉录入/作答页面
-                    if (shouldReloadCurrentPage()) {
-                        webView.reload();
-                    } else {
+                    // 测试版：系统 WebView 过旧时改用手机浏览器打开，服务端随本应用保持运行
+                    startingMessage.setText("已在浏览器打开错题本。\n使用期间不要划掉本应用，否则服务会停止。\n回到本应用可再次打开浏览器页面。");
+                    startingView.setVisibility(View.VISIBLE);
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(LocalServer.startUrl(this))));
+                    } catch (ActivityNotFoundException e) {
                         webView.loadUrl(LocalServer.startUrl(this));
                     }
+                } else {
+                    startingView.setVisibility(View.GONE);
                 }
             });
         });
