@@ -54,6 +54,31 @@ model User {
   examAnswerSheets ExamAnswerSheet[]
   notebookShares NotebookShare[] @relation("NotebookShareMember")
   invitedNotebookShares NotebookShare[] @relation("NotebookShareInviter")
+  webDavBackupConfig WebDavBackupConfig?
+}
+
+/// WebDAV 自动备份配置（按用户隔离）：定时把该用户的备份文件上传到其网盘。
+/// 应用密码加密保存（见 src/lib/backup/webdav-config.ts），不进入备份导出。
+model WebDavBackupConfig {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  enabled   Boolean  @default(false)
+  url       String   @default("https://dav.jianguoyun.com/dav/")
+  username  String   @default("")
+  /// 加密后的应用密码（AES-256-GCM，密钥源自 NEXTAUTH_SECRET）；为空表示尚未填写
+  passwordEncrypted String?
+  folder    String   @default("wrong-notebook-backup")
+  intervalDays Int   @default(1) // 1 每天 | 7 每周
+  retainCount  Int   @default(5) // 网盘上保留的备份份数
+  lastAttemptAt DateTime?
+  lastSuccessAt DateTime?
+  lastStatus    String? // success | failed
+  lastError     String? // 最近一次失败的错误码（不含密码）
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([enabled])
 }
 
 /// 全站共享的真题库：共享题库包或本地题库文件的结构化副本，独立于错题本，所有账号共用

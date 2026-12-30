@@ -6,6 +6,7 @@ import { CheckCircle2, Download, Loader2, Upload } from "lucide-react";
 import { gunzipSync } from "fflate";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { WebDavBackupSettings } from "@/components/settings/webdav-backup-settings";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { apiClient, ApiError } from "@/lib/api-client";
 import { MAX_BACKUP_IMPORT_BYTES } from "@/lib/backup/limits";
@@ -238,6 +239,8 @@ export function DataBackupSettings({ isAdmin, userId, userEmail }: DataBackupSet
                     {t.settings?.importDataDesc || "Import data from JSON file. Existing data will be skipped."}
                 </p>
             </div>
+
+            <WebDavBackupSettings />
 
             <Dialog open={importSummary !== null} onOpenChange={(open) => { if (!open) setImportSummary(null); }}>
                 <DialogContent className="sm:max-w-md" data-testid="import-result-dialog">

@@ -24,6 +24,10 @@ export async function register() {
             const { startAiCompletionCleanupScheduler } = await import('./lib/ai/completion-cleanup');
             startAiCompletionCleanupScheduler();
 
+            // WebDAV 自动备份：定期检查启用了自动备份的用户，到期上传到其网盘
+            const { startWebDavBackupScheduler } = await import('./lib/backup/webdav-backup');
+            startWebDavBackupScheduler();
+
             // 全新安装还没有管理员时，在启动日志中打印一次性初始化链接
             const { announceSetupLink } = await import('./lib/initialization');
             await announceSetupLink();
